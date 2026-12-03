@@ -1342,6 +1342,7 @@ func (f *filesystemCreator) createPrebuiltKernelModules(ctx android.LoadHookCont
 			props.Zip.Blocklist_file = proptools.StringPtr("system_dlkm.modules.blocklist")
 		} else {
 			setSrcs(android.ExistentPathsForSources(ctx, partitionVars.SystemKernelModules).Strings())
+			props.Src_filenames_to_load = partitionVars.SystemKernelLoadModules
 			props.Srcs_16k = android.ExistentPathsForSources(ctx, partitionVars.SystemKernelModules2ndStage16kbMode).Strings()
 			if len(partitionVars.SystemKernelLoadModules) == 0 {
 				// Create empty modules.load file for system
@@ -1406,6 +1407,7 @@ func (f *filesystemCreator) createPrebuiltKernelModules(ctx android.LoadHookCont
 		}
 
 		setSrcs(android.ExistentPathsForSources(ctx, partitionVars.VendorRamdiskKernelModules).Strings())
+		props.Src_filenames_to_load = partitionVars.VendorRamdiskKernelLoadModules
 
 		if blocklistFile := partitionVars.VendorRamdiskKernelBlocklistFile; blocklistFile != "" {
 			props.Blocklist_file = proptools.StringPtr(blocklistFile)
