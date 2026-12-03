@@ -30,6 +30,8 @@ type prebuiltRadioImg struct {
 
 type PrebuiltRadioImgProperties struct {
 	Src *string `android:"path"`
+	// Partition images supplied as separate, already-extracted stock files.
+	Partition_images []string `android:"path"`
 	// List of OTA updatable partitions of radio.img.
 	// These will be unpacked from radio.img and added to the list
 	// of partitions to be updated.
@@ -58,6 +60,12 @@ func PrebuiltRadioImgFactory() android.Module {
 }
 
 func (p *prebuiltRadioImg) GenerateAndroidBuildActions(ctx android.ModuleContext) {
+	if len(p.properties.Partition_images) > 0 {
+		ctx.SetOutputFiles(android.PathsForModuleSrc(ctx, p.properties.Partition_images), "")
+		android.SetProvider(ctx, radioInfoProvider, radioInfo{})
+		return
+	}
+
 	var radioFiles android.Paths
 	input := android.PathForModuleSrc(ctx, proptools.String(p.properties.Src))
 	radioFiles = append(radioFiles, input)

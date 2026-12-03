@@ -729,10 +729,23 @@ func createRadioImg(ctx android.LoadHookContext) string {
 		return ""
 	}
 	name := generatedModuleNameForPartition(ctx.Config(), "radio")
-	radioImgProps := filesystem.PrebuiltRadioImgProperties{
-		Src:               proptools.StringPtr(radioFilePath),
-		Ab_ota_partitions: ctx.Config().ProductVariables().PartitionVarsForSoongMigrationOnlyDoNotUse.AbOtaRadioPartitions,
-		Unpack_tool:       proptools.StringPtr(fmt.Sprintf("vendor/google_devices/%s/prebuilts/misc_bins/unpack.py", proptools.String(ctx.Config().ProductVariables().BoardPlatform))),
+	var radioImgProps filesystem.PrebuiltRadioImgProperties
+	partitions := ctx.Config().ProductVariables().PartitionVarsForSoongMigrationOnlyDoNotUse.AbOtaRadioPartitions
+	if strings.HasSuffix(radioFilePath, "/") {
+		if len(partitions) == 0 {
+			ctx.ModuleErrorf("BOARD_RADIO_IMAGE_PATH points to a directory but AB_OTA_RADIO_PARTITIONS is empty")
+			return ""
+		}
+		for _, partition := range partitions {
+			radioImgProps.Partition_images = append(radioImgProps.Partition_images,
+				filepath.Join(radioFilePath, partition+".img"))
+		}
+	} else {
+		radioImgProps = filesystem.PrebuiltRadioImgProperties{
+			Src:               proptools.StringPtr(radioFilePath),
+			Ab_ota_partitions: partitions,
+			Unpack_tool:       proptools.StringPtr(fmt.Sprintf("vendor/google_devices/%s/prebuilts/misc_bins/unpack.py", proptools.String(ctx.Config().ProductVariables().BoardPlatform))),
+		}
 	}
 
 	ctx.CreateModuleInDirectory(
