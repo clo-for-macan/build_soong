@@ -15,6 +15,7 @@
 package java
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/google/blueprint"
@@ -88,7 +89,11 @@ func (m *dexpreoptSystemserverCheck) DepsMutator(ctx android.BottomUpMutatorCont
 		return
 	}
 
-	ctx.AddDependency(ctx.Module(), systemServerJarDepTag, global.AllSystemServerJars(ctx).CopyOfJars()...)
+	// Products can intentionally disable preoptimization for specific jars.
+	jars := slices.DeleteFunc(global.AllSystemServerJars(ctx).CopyOfJars(), func(jar string) bool {
+		return slices.Contains(global.DisablePreoptModules, jar)
+	})
+	ctx.AddDependency(ctx.Module(), systemServerJarDepTag, jars...)
 }
 
 func (m *dexpreoptSystemserverCheck) GenerateAndroidBuildActions(ctx android.ModuleContext) {
